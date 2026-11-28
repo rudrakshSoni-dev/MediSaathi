@@ -6,7 +6,7 @@ A medicine companion for elderly people in India, with a safety net for the fami
 - **AI assistant:** say or type *"I take Telma 40 for BP, Glycomet 500 and Ecosprin 75"* and it proposes a schedule built around your meal times, flagging known drug interactions. Nothing is saved until you approve it (with your fingerprint when the app lock is on).
 - **Caregiver (Android app or web):** live view of each linked patient. A dose still not taken 30 minutes after its time raises a red alert and a **push notification** on the caregiver's phone, as does low stock.
 
-**Install:** download the APK from the [latest release](https://github.com/rudrakshSoni-dev/MediSaathi/releases/latest) on an Android phone (8.0+) and open it. The API runs at `https://medisaathi-api-4re1.onrender.com`.
+**Install:** on an Android phone (8.0+), open **https://github.com/rudrakshSoni-dev/MediSaathi/releases/latest/download/MediSaathi.apk** and install the downloaded file ([release notes](https://github.com/rudrakshSoni-dev/MediSaathi/releases/latest)). The API runs at `https://medisaathi-api-4re1.onrender.com`.
 
 > MediSaathi helps you remember your medicines. It does not give medical advice. Always confirm any medicine decision with your doctor or pharmacist.
 
@@ -78,7 +78,10 @@ The free tier sleeps after 15 min idle, which also pauses the 60 s missed-dose l
 
 ```bash
 npm run android:release -w client   # → client/android/app/build/outputs/apk/release/app-release.apk
-gh release create vX.Y.Z app-release.apk#MediSaathi-X.Y.apk   # bump versionCode/versionName in app/build.gradle first
+# bump versionCode/versionName in app/build.gradle first; upload the APK twice (versioned + MediSaathi.apk,
+# which keeps .../releases/latest/download/MediSaathi.apk pointing at the newest build)
+cp app-release.apk MediSaathi-X.Y.apk && cp app-release.apk MediSaathi.apk
+gh release create vX.Y.Z MediSaathi-X.Y.apk MediSaathi.apk
 ```
 
 ## Demo
