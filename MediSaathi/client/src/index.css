@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --ms-bg: #f6f7f4;
+  --ms-surface: #ffffff;
+  --ms-surface-2: #eef1ec;
+  --ms-fg: #16201c;
+  --ms-muted: #55615b;
+  --ms-border: #d5dbd6;
+  --ms-primary: #0f766e;
+  --ms-primary-fg: #ffffff;
+  --ms-primary-soft: #d7efec;
+  --ms-danger: #b42318;
+  --ms-danger-soft: #fde7e4;
+  --ms-warning: #9a5b00;
+  --ms-warning-soft: #fff1d6;
+  --ms-success: #157f3b;
+  --ms-success-soft: #dcf3e3;
+  --ms-focus: #2563eb;
+  --ms-pill-blue: #2563eb;
+  --ms-pill-green: #16a34a;
+  --ms-pill-orange: #ea580c;
+  --ms-pill-purple: #7c3aed;
+  --ms-pill-pink: #db2777;
+  --ms-pill-teal: #0d9488;
+  color-scheme: light;
+}
+
+.dark {
+  --ms-bg: #0f1412;
+  --ms-surface: #18201d;
+  --ms-surface-2: #212b27;
+  --ms-fg: #edf2ef;
+  --ms-muted: #a6b3ad;
+  --ms-border: #33403a;
+  --ms-primary: #4fd1c2;
+  --ms-primary-fg: #06201d;
+  --ms-primary-soft: #143a36;
+  --ms-danger: #ff8a7a;
+  --ms-danger-soft: #3d1c18;
+  --ms-warning: #f5b94a;
+  --ms-warning-soft: #3a2c12;
+  --ms-success: #6ee293;
+  --ms-success-soft: #16331f;
+  --ms-focus: #93c5fd;
+  --ms-pill-blue: #60a5fa;
+  --ms-pill-green: #4ade80;
+  --ms-pill-orange: #fb923c;
+  --ms-pill-purple: #a78bfa;
+  --ms-pill-pink: #f472b6;
+  --ms-pill-teal: #2dd4bf;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--ms-bg);
+  --color-surface: var(--ms-surface);
+  --color-surface-2: var(--ms-surface-2);
+  --color-fg: var(--ms-fg);
+  --color-muted: var(--ms-muted);
+  --color-border: var(--ms-border);
+  --color-primary: var(--ms-primary);
+  --color-primary-fg: var(--ms-primary-fg);
+  --color-primary-soft: var(--ms-primary-soft);
+  --color-danger: var(--ms-danger);
+  --color-danger-soft: var(--ms-danger-soft);
+  --color-warning: var(--ms-warning);
+  --color-warning-soft: var(--ms-warning-soft);
+  --color-success: var(--ms-success);
+  --color-success-soft: var(--ms-success-soft);
+  --color-focus: var(--ms-focus);
+}
+
+/* Elderly-first: 18 px base; large-text mode scales every rem. */
+html {
+  font-size: 112.5%;
+}
+html.large-text {
+  font-size: 137.5%;
+}
+
+body {
+  margin: 0;
+  background: var(--ms-bg);
+  color: var(--ms-fg);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans',
+    sans-serif;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ms-focus);
+  outline-offset: 2px;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

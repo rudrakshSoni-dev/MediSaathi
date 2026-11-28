@@ -1,0 +1,26 @@
+# Claude Code session instructions (local only)
+CLAUDE.md
+.claude/
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+
+# Dependencies / build output
+node_modules/
+dist/
+coverage/
+*.log
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# local-only test data
+*.local.json
+MediSaathi/server/scripts/.smoke/
