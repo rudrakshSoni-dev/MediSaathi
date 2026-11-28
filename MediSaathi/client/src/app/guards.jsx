@@ -20,11 +20,13 @@ function ProfileError({ code }) {
   const t = useT();
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 p-4 text-center">
-      <AlertTriangle className="size-12 text-danger" aria-hidden="true" />
-      <h1 className="text-2xl font-bold">{t('errors.profileTitle')}</h1>
-      <p className="text-muted">{t('errors.profileText', { code })}</p>
-      <Button onClick={() => window.location.reload()}>{t('common.tryAgain')}</Button>
-      <Button variant="ghost" onClick={logout}>
+      <AlertTriangle className="size-12 text-missed" aria-hidden="true" />
+      <h1 className="text-title-lg font-bold">{t('errors.profileTitle')}</h1>
+      <p className="text-body-lg text-ink-muted">{t('errors.profileText', { code })}</p>
+      <Button size="lg" block onClick={() => window.location.reload()}>
+        {t('common.tryAgain')}
+      </Button>
+      <Button size="lg" block variant="outlined" onClick={logout}>
         {t('common.logout')}
       </Button>
     </main>

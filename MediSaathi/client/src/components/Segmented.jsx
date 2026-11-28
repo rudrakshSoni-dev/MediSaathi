@@ -1,14 +1,16 @@
+import { Icon } from './Icon.jsx';
+
 /**
- * Segmented choice (radio group) with big touch targets. Options wrap onto
- * more rows on narrow screens / large text instead of overlapping.
- * @param {{ label: string, value: string, options: { value: string, label: string, icon?: import('react').ComponentType<any> }[], onChange: (v: string) => void }} props
+ * SegmentedButton (DESIGN.md §5): 2–4 joined 56 dp options; the selected one shows a check.
+ * Wraps onto more rows at large font sizes instead of overlapping.
+ * @param {{ label: import('react').ReactNode, value: string, options: { value: string, label: string, icon?: import('react').ComponentType<any> }[], onChange: (v: string) => void }} props
  */
 export function Segmented({ label, value, options, onChange }) {
   return (
-    <fieldset>
-      <legend className="mb-2 font-semibold">{label}</legend>
-      <div role="radiogroup" className="flex flex-wrap gap-2">
-        {options.map(({ value: v, label: l, icon: Icon }) => {
+    <fieldset className="min-w-0">
+      <legend className="ms-field__label mb-2">{label}</legend>
+      <div role="radiogroup" className="ms-seg">
+        {options.map(({ value: v, label: l, icon: I }) => {
           const on = v === value;
           return (
             <button
@@ -17,9 +19,13 @@ export function Segmented({ label, value, options, onChange }) {
               role="radio"
               aria-checked={on}
               onClick={() => onChange(v)}
-              className={`flex min-h-14 min-w-0 grow basis-[5.5rem] flex-col items-center justify-center gap-1 rounded-xl border-2 px-2 py-1 text-center leading-tight font-semibold ${on ? 'border-primary bg-primary-soft text-fg' : 'border-border bg-surface text-muted'}`}
+              className={`ms-seg__opt ${on ? 'is-on' : ''}`}
             >
-              {Icon && <Icon className="size-5" aria-hidden="true" />}
+              {on ? (
+                <Icon name="check" size={22} />
+              ) : (
+                I && <I className="size-5 shrink-0" aria-hidden="true" />
+              )}
               <span>{l}</span>
             </button>
           );

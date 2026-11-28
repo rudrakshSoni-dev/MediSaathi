@@ -1,30 +1,48 @@
 import { useT } from '../../i18n/index.js';
 
-/** Taken ÷ due-so-far ring with a text label. */
-export function ProgressRing({ done, total }) {
+/** ProgressRing (DESIGN.md §5): a count ("2/3 taken"), never a percentage. Fill taken, track surface-3. */
+export function ProgressRing({ done, total, size = 104 }) {
   const t = useT();
-  const pct = total ? done / total : 0;
-  const r = 26;
+  const sw = 12;
+  const r = (size - sw) / 2;
   const c = 2 * Math.PI * r;
+  const pct = total ? done / total : 0;
+  // Grows with Android's text zoom, otherwise the zoomed count would spill over the ring.
+  const dim = `calc(${size} * var(--u) * var(--tz, 1))`;
   return (
-    <div className="flex items-center gap-3" role="img" aria-label={t('ring.label', { done, total })}>
-      <svg viewBox="0 0 64 64" className="size-16 -rotate-90" aria-hidden="true">
-        <circle cx="32" cy="32" r={r} fill="none" strokeWidth="8" style={{ stroke: 'var(--ms-surface-2)' }} />
+    <div
+      className="ms-ring"
+      role="img"
+      aria-label={t('ring.label', { done, total })}
+      style={{ width: dim, height: dim }}
+    >
+      <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle
-          cx="32"
-          cy="32"
+          className="ms-ring__track"
+          cx={size / 2}
+          cy={size / 2}
           r={r}
+          strokeWidth={sw}
           fill="none"
-          strokeWidth="8"
-          strokeLinecap="round"
+        />
+        <circle
+          className="ms-ring__fill"
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          strokeWidth={sw}
+          fill="none"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
-          style={{ stroke: 'var(--ms-success)', transition: 'stroke-dashoffset .4s' }}
+          strokeLinecap="round"
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </svg>
-      <div>
-        <p className="text-2xl font-bold">{t('ring.count', { done, total })}</p>
-        <p className="text-sm text-muted">{t('ring.sub')}</p>
+      <div className="ms-ring__label">
+        <strong>
+          {done}/{total}
+        </strong>
+        <span>{t('ring.taken')}</span>
       </div>
     </div>
   );

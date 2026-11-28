@@ -14,8 +14,9 @@ import { Field } from '../../components/Field.jsx';
 import { Segmented } from '../../components/Segmented.jsx';
 import { BigButton } from '../../components/BigButton.jsx';
 import { LanguageSwitch } from '../../components/LanguageSwitch.jsx';
+import { Banner } from '../../components/Banner.jsx';
+import { Icon } from '../../components/Icon.jsx';
 import { useT } from '../../i18n/index.js';
-
 
 /** Builds the users/{uid} document (PLAN §11). */
 function newUserDoc({ name, age, role }) {
@@ -46,7 +47,13 @@ export function SignupScreen() {
   const signedInUser = useSession((s) => s.user);
   const finishing = !!signedInUser;
 
-  const [form, setForm] = useState({ name: '', age: '', role: isNative ? 'patient' : 'caregiver', email: '', password: '' });
+  const [form, setForm] = useState({
+    name: '',
+    age: '',
+    role: isNative ? 'patient' : 'caregiver',
+    email: '',
+    password: '',
+  });
   const [agreed, setAgreed] = useState(false);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
@@ -71,7 +78,9 @@ export function SignupScreen() {
 
     setBusy(true);
     try {
-      const uid = finishing ? signedInUser.uid : (await createUserWithEmailAndPassword(auth, form.email.trim(), form.password)).user.uid;
+      const uid = finishing
+        ? signedInUser.uid
+        : (await createUserWithEmailAndPassword(auth, form.email.trim(), form.password)).user.uid;
       await setDoc(doc(db, 'users', uid), newUserDoc(parsed.data));
       navigate('/', { replace: true });
     } catch (err) {
@@ -81,7 +90,10 @@ export function SignupScreen() {
   }
 
   return (
-    <AuthShell title={finishing ? t('signup.finishTitle') : t('signup.title')} subtitle={t('signup.subtitle')}>
+    <AuthShell
+      title={finishing ? t('signup.finishTitle') : t('signup.title')}
+      subtitle={t('signup.subtitle')}
+    >
       <LanguageSwitch />
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <Segmented
@@ -93,30 +105,66 @@ export function SignupScreen() {
           ]}
           onChange={set('role')}
         />
-        <Field label={t('signup.name')} autoComplete="name" value={form.name} onChange={set('name')} error={errors.name} />
-        <Field label={t('signup.age')} type="number" inputMode="numeric" min={1} max={120} value={form.age} onChange={set('age')} error={errors.age} />
+        <Field
+          label={t('signup.name')}
+          autoComplete="name"
+          value={form.name}
+          onChange={set('name')}
+          error={errors.name}
+        />
+        <Field
+          label={t('signup.age')}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={120}
+          value={form.age}
+          onChange={set('age')}
+          error={errors.age}
+        />
         {!finishing && (
           <>
-            <Field label={t('login.email')} type="email" autoComplete="email" inputMode="email" value={form.email} onChange={set('email')} error={errors.email} />
-            <Field label={t('login.password')} type="password" autoComplete="new-password" hint={t('signup.passwordHint')} value={form.password} onChange={set('password')} error={errors.password} />
+            <Field
+              label={t('login.email')}
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              value={form.email}
+              onChange={set('email')}
+              error={errors.email}
+            />
+            <Field
+              label={t('login.password')}
+              type="password"
+              autoComplete="new-password"
+              hint={t('signup.passwordHint')}
+              value={form.password}
+              onChange={set('password')}
+              error={errors.password}
+            />
           </>
         )}
-        <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border-2 border-border bg-surface p-3">
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 size-6 shrink-0 accent-[var(--ms-primary)]" />
+        <label
+          className={`flex min-h-[var(--touch-min)] cursor-pointer items-start gap-3 rounded-md border-2 bg-surface p-4 ${errors.agreed ? 'border-missed' : 'border-outline'}`}
+        >
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-1 size-7 shrink-0 accent-[var(--primary)]"
+          />
           <span>
-            <span className="font-semibold">{t('signup.understand')}</span> <span className="text-muted">{disclaimer(language)}</span>
+            <span className="font-semibold">{t('signup.understand')}</span>{' '}
+            <span className="text-ink-muted">{disclaimer(language)}</span>
           </span>
         </label>
         {errors.agreed && (
-          <p role="alert" className="-mt-2 text-sm font-semibold text-danger">
+          <p role="alert" className="ms-field__error -mt-2">
+            <Icon name="alert" size={22} />
             {errors.agreed}
           </p>
         )}
-        {error && (
-          <p role="alert" className="rounded-xl bg-danger-soft p-3 font-semibold text-fg">
-            {error}
-          </p>
-        )}
+        {error && <Banner tone="error">{error}</Banner>}
         <BigButton type="submit" icon={UserPlus} loading={busy}>
           {finishing ? t('signup.finishSubmit') : t('signup.submit')}
         </BigButton>
@@ -124,7 +172,10 @@ export function SignupScreen() {
       {!finishing && (
         <p className="text-center">
           {t('signup.have')}{' '}
-          <Link to="/login" className="inline-flex min-h-12 items-center font-semibold text-primary underline">
+          <Link
+            to="/login"
+            className="inline-flex min-h-[var(--touch-min)] items-center font-bold text-primary underline underline-offset-4"
+          >
             {t('login.title')}
           </Link>
         </p>

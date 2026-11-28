@@ -37,14 +37,16 @@ export function BiometricOffer() {
   return (
     <Sheet open={!!offer && !!profile} onClose={clearOffer} title={t('bio.offerTitle')}>
       <div className="flex flex-col items-center gap-3 pb-4 text-center">
-        <Fingerprint className="size-14 text-primary" aria-hidden="true" />
-        <p className="text-muted">{t('bio.offerText')}</p>
+        <span className="flex size-20 items-center justify-center rounded-full bg-primary-soft text-on-primary-soft">
+          <Fingerprint className="size-11" aria-hidden="true" />
+        </span>
+        <p className="text-ink-muted">{t('bio.offerText')}</p>
       </div>
       <div className="flex flex-col gap-3">
-        <Button size="lg" icon={Fingerprint} loading={busy} onClick={yes}>
+        <Button size="lg" block icon={Fingerprint} loading={busy} onClick={yes}>
           {t('bio.offerYes')}
         </Button>
-        <Button size="lg" variant="secondary" disabled={busy} onClick={clearOffer}>
+        <Button size="lg" block variant="outlined" disabled={busy} onClick={clearOffer}>
           {t('bio.offerNo')}
         </Button>
       </div>

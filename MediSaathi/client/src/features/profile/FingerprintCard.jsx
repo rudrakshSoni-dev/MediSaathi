@@ -22,7 +22,16 @@ import { Button } from '../../components/Button.jsx';
 export function FingerprintCard() {
   const t = useT();
   const user = useSession((s) => s.user);
-  const { ready, bioAvailable, lockEnabled, savedLogin, savedEmail, loginSaved, dropLogin, setLockEnabled } = useDevice();
+  const {
+    ready,
+    bioAvailable,
+    lockEnabled,
+    savedLogin,
+    savedEmail,
+    loginSaved,
+    dropLogin,
+    setLockEnabled,
+  } = useDevice();
   const toast = useUi((s) => s.toast);
   const [asking, setAsking] = useState(false);
   const [password, setPassword] = useState('');
@@ -31,8 +40,8 @@ export function FingerprintCard() {
   if (!ready || (!bioAvailable && !lockEnabled)) {
     return ready && !bioAvailable ? (
       <Card className="flex flex-col gap-2">
-        <h2 className="text-xl font-bold">{t('bio.title')}</h2>
-        <p className="text-sm text-muted">{t('bio.unavailable')}</p>
+        <h2 className="ms-section-title">{t('bio.title')}</h2>
+        <p className="text-ink-muted">{t('bio.unavailable')}</p>
       </Card>
     ) : null;
   }
@@ -50,7 +59,10 @@ export function FingerprintCard() {
     setError('');
     setBusy(true);
     try {
-      await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(user.email, password));
+      await reauthenticateWithCredential(
+        auth.currentUser,
+        EmailAuthProvider.credential(user.email, password),
+      );
       if (await saveLogin(user.email, password)) {
         loginSaved(user.email);
         toast(t('bio.enabled'), 'success');
@@ -67,13 +79,20 @@ export function FingerprintCard() {
 
   return (
     <Card className="flex flex-col gap-3">
-      <h2 className="text-xl font-bold">{t('bio.title')}</h2>
-      <Toggle label={t('bio.lock')} description={t('bio.lockHint')} checked={lockEnabled} onChange={(v) => (v ? setAsking(true) : turnOff())} />
-      {lockEnabled && <p className="text-sm text-muted">{t(loginHere ? 'bio.loginOn' : 'bio.loginOff')}</p>}
+      <h2 className="ms-section-title">{t('bio.title')}</h2>
+      <Toggle
+        label={t('bio.lock')}
+        description={t('bio.lockHint')}
+        checked={lockEnabled}
+        onChange={(v) => (v ? setAsking(true) : turnOff())}
+      />
+      {lockEnabled && (
+        <p className="text-ink-muted">{t(loginHere ? 'bio.loginOn' : 'bio.loginOff')}</p>
+      )}
 
       <Sheet open={asking} onClose={() => setAsking(false)} title={t('bio.passwordTitle')}>
         <form onSubmit={turnOn} className="flex flex-col gap-4" noValidate>
-          <p className="text-muted">{t('bio.passwordText')}</p>
+          <p className="text-ink-muted">{t('bio.passwordText')}</p>
           <Field
             label={t('login.password')}
             type="password"
@@ -82,10 +101,23 @@ export function FingerprintCard() {
             onChange={(e) => setPassword(e.target.value)}
             error={error}
           />
-          <Button type="submit" size="lg" icon={Fingerprint} loading={busy} disabled={!password}>
+          <Button
+            type="submit"
+            size="lg"
+            block
+            icon={Fingerprint}
+            loading={busy}
+            disabled={!password}
+          >
             {t('bio.turnOn')}
           </Button>
-          <Button size="lg" variant="secondary" disabled={busy} onClick={() => setAsking(false)}>
+          <Button
+            size="lg"
+            block
+            variant="outlined"
+            disabled={busy}
+            onClick={() => setAsking(false)}
+          >
             {t('common.cancel')}
           </Button>
         </form>

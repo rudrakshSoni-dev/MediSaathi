@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Mic } from 'lucide-react';
 import { isVoiceAvailable, listen } from '../../native/voice.js';
 import { useUi } from '../../store/ui.js';
 import { useT } from '../../i18n/index.js';
+import { Icon } from '../../components/Icon.jsx';
 
 /**
- * Big mic: listens once and hands the transcript to onText (the text box stays editable).
+ * Big haldi mic: listens once and hands the transcript to onText (the text box stays editable).
  * Hidden when speech recognition is unavailable; the keyboard mic still works.
  * @param {{ onText: (s: string) => void, disabled?: boolean }} props
  */
@@ -32,17 +32,17 @@ export function MicButton({ onText, disabled }) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-2 py-2">
       <button
         type="button"
         onClick={start}
         disabled={disabled || listening}
         aria-label={listening ? t('voice.listening') : t('voice.tap')}
-        className={`flex size-24 items-center justify-center rounded-full bg-primary text-primary-fg shadow-lg disabled:opacity-60 ${listening ? 'animate-pulse ring-8 ring-primary-soft' : ''}`}
+        className={`ms-fab !size-[calc(112*var(--u))] !rounded-full !p-0 disabled:opacity-80 ${listening ? 'is-listening animate-pulse' : ''}`}
       >
-        <Mic className="size-12" aria-hidden="true" />
+        <Icon name="mic" size={56} />
       </button>
-      <span className="font-semibold text-muted">
+      <span className="text-body-lg font-semibold">
         {listening ? t('voice.listening') : t('voice.tap')}
       </span>
     </div>

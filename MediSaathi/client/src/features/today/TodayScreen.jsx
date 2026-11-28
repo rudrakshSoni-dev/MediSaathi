@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { CloudOff, Mic, Plus, Sun } from 'lucide-react';
 import { TZ_DEFAULT, localDateStr, localDayRange, slotOf } from '@ms/shared';
 import { useSession } from '../../store/session.js';
 import { useUi } from '../../store/ui.js';
@@ -8,18 +7,27 @@ import { useMedications } from '../../hooks/useMedications.js';
 import { useDoseEvents } from '../../hooks/useDoseEvents.js';
 import { markDose, skipDose, undoDose } from '../../lib/meds.js';
 import { greetingKey, localHHmm, longDate } from '../../lib/time.js';
+import { confirmBuzz } from '../../native/haptics.js';
 import { useT } from '../../i18n/index.js';
 import { Spinner } from '../../components/Spinner.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { Button } from '../../components/Button.jsx';
+import { Icon, icon } from '../../components/Icon.jsx';
 import { ProgressRing } from './ProgressRing.jsx';
-import { DoseCard } from './DoseCard.jsx';
+import { DoseCard, doseState } from './DoseCard.jsx';
 import { SkipSheet } from './SkipSheet.jsx';
 import { RemindersBanner } from './RemindersBanner.jsx';
 
-const SLOTS = ['morning', 'afternoon', 'evening', 'night'];
+const SLOTS = [
+  ['morning', 'sunrise'],
+  ['afternoon', 'sun'],
+  ['evening', 'sunset'],
+  ['night', 'moon'],
+];
+const MicIcon = icon('mic');
+const SunIcon = icon('sun');
 
-/** Patient home: today's doses grouped by part of day. */
+/** Patient home (DESIGN.md §6): greeting + ring, doses due now first, then the day by time of day. */
 export function TodayScreen() {
   const navigate = useNavigate();
   const t = useT();
@@ -41,71 +49,116 @@ export function TodayScreen() {
   const { data: doses, loading, fromCache } = useDoseEvents(user.uid, { from, to });
   const medById = useMemo(() => new Map(meds.map((m) => [m.id, m])), [meds]);
   const [skipping, setSkipping] = useState(null);
+  const dosesRef = useRef(doses);
+  dosesRef.current = doses;
 
-  const due = doses.filter((d) => d.scheduledAt <= now || d.status !== 'pending');
+  const dueSoFar = doses.filter((d) => d.scheduledAt <= now || d.status !== 'pending');
   const taken = doses.filter((d) => d.status === 'taken').length;
-  const groups = SLOTS.map((key) => [t(`today.slot.${key}`), doses.filter((d) => slotOf(localHHmm(d.scheduledAt, tz)) === key)]).filter(
-    ([, list]) => list.length
-  );
+  const isNow = (d) => ['due', 'late'].includes(doseState(d, now));
+  const nowList = doses.filter(isNow);
+  const groups = SLOTS.map(([key, ic]) => ({
+    key,
+    ic,
+    list: doses.filter((d) => !isNow(d) && slotOf(localHHmm(d.scheduledAt, tz)) === key),
+  })).filter((g) => g.list.length);
 
   const fail = () => toast(t('errors.save'), 'error');
+  function onUndo(dose) {
+    undoDose(user.uid, dose, medById.get(dose.medId)).catch(fail);
+  }
   function onTaken(dose) {
     const med = medById.get(dose.medId);
     const { refill, done } = markDose(user.uid, dose, med);
+    confirmBuzz();
     done.catch(fail);
-    toast(t('today.takenToast', { brand: dose.brandName }), 'success');
+    toast(t('today.takenToast', { brand: dose.brandName }), 'success', {
+      label: t('dose.undo'),
+      icon: 'undo',
+      // Only if it is still taken (the card's own Undo may have run already).
+      onClick: () => {
+        const latest = dosesRef.current.find((d) => d.id === dose.id);
+        if (latest?.status === 'taken') onUndo(latest);
+      },
+    });
     if (refill) toast(t('today.refillToast', { brand: med.brandName }), 'info');
-  }
-  function onUndo(dose) {
-    undoDose(user.uid, dose, medById.get(dose.medId)).catch(fail);
   }
   function onSkip(reason) {
     skipDose(user.uid, skipping, reason).catch(fail);
     setSkipping(null);
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-3">
-        <div>
-          <p className="text-muted">{longDate(now, tz, language)}</p>
-          <h1 className="text-3xl font-bold">{t('today.greeting', { greet: t(greetingKey(now, tz)), name: profile.name?.split(' ')[0] ?? '' })}</h1>
-        </div>
-        {due.length > 0 && <ProgressRing done={taken} total={due.length} />}
-        {fromCache && (
-          <p className="inline-flex items-center gap-2 text-sm text-muted">
-            <CloudOff className="size-4" aria-hidden="true" />
-            {t('common.savedData')}
-          </p>
-        )}
-      </header>
+  const card = (d) => (
+    <DoseCard
+      key={d.id}
+      dose={d}
+      med={medById.get(d.medId)}
+      now={now}
+      tz={tz}
+      onTaken={onTaken}
+      onSkip={setSkipping}
+      onUndo={onUndo}
+    />
+  );
 
+  return (
+    <div className="flex flex-col gap-3 pt-2">
       <RemindersBanner />
 
+      <header className="ms-hello">
+        <div className="min-w-0">
+          <h1 className="ms-hello__greet">
+            {t('today.greeting', {
+              greet: t(greetingKey(now, tz)),
+              name: profile.name?.split(' ')[0] ?? '',
+            })}
+          </h1>
+          <p className="ms-hello__date">{longDate(now, tz, language)}</p>
+          {fromCache && (
+            <p className="mt-1 inline-flex items-center gap-1 text-label text-ink-muted">
+              <Icon name="wifiOff" size={22} />
+              {t('common.savedData')}
+            </p>
+          )}
+        </div>
+        {dueSoFar.length > 0 && <ProgressRing done={taken} total={dueSoFar.length} />}
+      </header>
+
       {loading || medsLoading ? (
-        <Spinner label={t('today.loading')} />
+        <Spinner label={t('today.loading')} className="py-6" />
       ) : meds.length === 0 ? (
         <EmptyState
-          icon={Mic}
+          icon={MicIcon}
           title={t('today.emptyTitle')}
           text={t('today.emptyText')}
           action={
-            <Button icon={Plus} size="lg" onClick={() => navigate('/p/meds/new')}>
+            <Button icon="plus" size="lg" block onClick={() => navigate('/p/meds/new')}>
               {t('today.add')}
             </Button>
           }
         />
       ) : doses.length === 0 ? (
-        <EmptyState icon={Sun} title={t('today.doneTitle')} text={t('today.doneText')} />
+        <EmptyState icon={SunIcon} title={t('today.doneTitle')} text={t('today.doneText')} />
       ) : (
-        groups.map(([label, list]) => (
-          <section key={label} className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold text-muted">{label}</h2>
-            {list.map((d) => (
-              <DoseCard key={d.id} dose={d} med={medById.get(d.medId)} now={now} tz={tz} onTaken={onTaken} onSkip={setSkipping} onUndo={onUndo} />
-            ))}
-          </section>
-        ))
+        <>
+          {nowList.length > 0 && (
+            <section className="flex flex-col gap-3" aria-label={t('today.nowTitle')}>
+              <h2 className="ms-group">
+                <Icon name="bell" />
+                {t('today.nowTitle')}
+              </h2>
+              {nowList.map(card)}
+            </section>
+          )}
+          {groups.map(({ key, ic, list }) => (
+            <section key={key} className="flex flex-col gap-3">
+              <h2 className="ms-group">
+                <Icon name={ic} />
+                {t(`today.slot.${key}`)}
+              </h2>
+              {list.map(card)}
+            </section>
+          ))}
+        </>
       )}
 
       <SkipSheet dose={skipping} onPick={onSkip} onClose={() => setSkipping(null)} />

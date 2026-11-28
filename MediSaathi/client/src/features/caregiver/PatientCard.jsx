@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { AlertTriangle, BellRing, ChevronRight, Clock, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { TZ_DEFAULT } from '@ms/shared';
 import { useUserDoc } from '../../hooks/useUserDoc.js';
 import { useMedications } from '../../hooks/useMedications.js';
@@ -9,6 +9,8 @@ import { isLowStock } from '../../lib/caregiver.js';
 import { time12 } from '../../lib/time.js';
 import { useT } from '../../i18n/index.js';
 import { Spinner } from '../../components/Spinner.jsx';
+import { Icon } from '../../components/Icon.jsx';
+import { StatusChip } from '../../components/StatusChip.jsx';
 import { useNow, usePatientDoses } from './usePatientToday.js';
 
 /**
@@ -43,37 +45,35 @@ export function PatientCard({ uid, onSummary, hidden = false }) {
     <li>
       <Link
         to={`/c/patients/${uid}`}
-        className={`flex flex-col gap-3 rounded-2xl border-2 bg-surface p-4 hover:bg-surface-2 ${unread ? 'border-danger' : 'border-border'}`}
+        className={`flex flex-col gap-3 rounded-lg p-4 no-underline ${unread ? 'border-3 border-missed bg-missed-soft text-on-missed-soft' : 'border-2 border-outline-soft bg-surface hover:bg-surface-2'}`}
       >
         <div className="flex items-center gap-3">
-          <UserRound className="size-8 shrink-0 text-primary" aria-hidden="true" />
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-on-primary-soft">
+            <UserRound className="size-7" aria-hidden="true" />
+          </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xl font-bold">{name}</p>
-            {patient.age ? <p className="text-sm text-muted">{t('cg.age', { n: patient.age })}</p> : null}
+            <p className="text-title font-bold">{name}</p>
+            {patient.age ? <p className="opacity-90">{t('cg.age', { n: patient.age })}</p> : null}
           </div>
-          <ChevronRight className="size-6 text-muted" aria-hidden="true" />
+          <Icon name="chevron" />
         </div>
-        <p className="text-lg font-semibold">{due.length ? t('cg.takenOf', { taken, total: due.length }) : t('cg.nothingDue')}</p>
+        <p className="text-body-lg font-semibold">
+          {due.length ? t('cg.takenOf', { taken, total: due.length }) : t('cg.nothingDue')}
+        </p>
         {next && (
-          <p className="inline-flex items-center gap-2 text-muted">
-            <Clock className="size-5" aria-hidden="true" />
+          <p className="inline-flex items-center gap-2">
+            <Icon name="clock" size={24} />
             {t('cg.next', { brand: next.brandName, time: time12(next.scheduledAt, tz) })}
           </p>
         )}
         {(unread > 0 || low > 0) && (
           <div className="flex flex-wrap gap-2">
             {unread > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-3 py-1 text-sm font-bold text-danger">
-                <BellRing className="size-4" aria-hidden="true" />
+              <StatusChip status="missed">
                 {t(unread === 1 ? 'cg.alert' : 'cg.alerts', { n: unread })}
-              </span>
+              </StatusChip>
             )}
-            {low > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-3 py-1 text-sm font-bold text-warning">
-                <AlertTriangle className="size-4" aria-hidden="true" />
-                {t('cg.lowStock', { n: low })}
-              </span>
-            )}
+            {low > 0 && <StatusChip status="low">{t('cg.lowStock', { n: low })}</StatusChip>}
           </div>
         )}
       </Link>

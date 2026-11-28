@@ -1,24 +1,18 @@
-import { Loader2 } from 'lucide-react';
+import { Icon } from './Icon.jsx';
 
-const VARIANTS = {
-  primary: 'bg-primary text-primary-fg hover:opacity-90',
-  secondary: 'bg-surface text-fg border-2 border-border hover:bg-surface-2',
-  danger: 'bg-danger text-white hover:opacity-90 dark:text-bg',
-  ghost: 'bg-transparent text-primary hover:bg-primary-soft',
-};
-const SIZES = {
-  md: 'min-h-12 px-4 text-base',
-  lg: 'min-h-14 px-5 text-lg',
-};
+/** Old variant names still accepted, so nothing breaks while screens move over. */
+const ALIAS = { primary: 'filled', secondary: 'outlined', ghost: 'text' };
 
 /**
- * Button with icon + text. Touch target ≥ 48 px (md) / 56 px (lg).
- * @param {{ variant?: keyof VARIANTS, size?: 'md'|'lg', icon?: import('react').ComponentType<any>, loading?: boolean, block?: boolean } & import('react').ButtonHTMLAttributes<HTMLButtonElement>} props
+ * Button (DESIGN.md §5). One filled (or taken) button per screen; `taken` only marks a dose;
+ * `danger` only inside a ConfirmDialog. md 56 dp · lg 64 dp · xl 80 dp.
+ * `icon` is a name from the own set (string) or an icon component (lucide).
+ * @param {{ variant?: 'filled'|'tonal'|'outlined'|'text'|'taken'|'danger'|'haldi'|'primary'|'secondary'|'ghost', size?: 'md'|'lg'|'xl', icon?: string|import('react').ComponentType<any>, loading?: boolean, block?: boolean } & import('react').ButtonHTMLAttributes<HTMLButtonElement>} props
  */
 export function Button({
-  variant = 'primary',
+  variant = 'filled',
   size = 'md',
-  icon: Icon,
+  icon,
   loading = false,
   block = false,
   className = '',
@@ -27,20 +21,27 @@ export function Button({
   type = 'button',
   ...rest
 }) {
+  const v = ALIAS[variant] ?? variant;
+  const iconSize = size === 'xl' ? 34 : 28;
+  let glyph = null;
+  if (loading) glyph = <span className="ms-spin" aria-hidden="true" />;
+  else if (typeof icon === 'string') glyph = <Icon name={icon} size={iconSize} />;
+  else if (icon) {
+    const C = icon;
+    glyph = (
+      <C className={size === 'xl' ? 'size-8 shrink-0' : 'size-6 shrink-0'} aria-hidden="true" />
+    );
+  }
   return (
     <button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]} ${block ? 'w-full' : ''} ${className}`}
+      className={`ms-btn ms-btn--${v} ms-btn--${size} ${block ? 'ms-btn--block' : ''} ${className}`}
       {...rest}
     >
-      {loading ? (
-        <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-      ) : (
-        Icon && <Icon className="size-5 shrink-0" aria-hidden="true" />
-      )}
-      <span>{children}</span>
+      {glyph}
+      {children != null && <span>{children}</span>}
     </button>
   );
 }

@@ -1,7 +1,7 @@
-/** Surface container. */
+/** Surface container: surface + 2 dp outline-soft edge + radius-lg. */
 export function Card({ as: Tag = 'section', className = '', children, ...rest }) {
   return (
-    <Tag className={`rounded-2xl border border-border bg-surface p-4 ${className}`} {...rest}>
+    <Tag className={`ms-card ${className}`} {...rest}>
       {children}
     </Tag>
   );

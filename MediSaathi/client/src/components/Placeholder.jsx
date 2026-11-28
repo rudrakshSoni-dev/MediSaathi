@@ -1,12 +1,13 @@
 import { useT } from '../i18n/index.js';
+import { TopAppBar } from './TopAppBar.jsx';
 
-/** Temporary screen for routes built in later sprints. @param {{ titleKey: string }} props */
+/** Temporary screen for routes not built yet. @param {{ titleKey: string }} props */
 export function Placeholder({ titleKey }) {
   const t = useT();
   return (
-    <main className="mx-auto max-w-xl p-4">
-      <h1 className="text-2xl font-bold">{t(titleKey)}</h1>
-      <p className="mt-2 text-muted">{t('common.comingSoon')}</p>
-    </main>
+    <div className="mx-auto max-w-[var(--content-max)] px-4">
+      <TopAppBar title={t(titleKey)} back />
+      <p className="text-body-lg text-ink-muted">{t('common.comingSoon')}</p>
+    </div>
   );
 }

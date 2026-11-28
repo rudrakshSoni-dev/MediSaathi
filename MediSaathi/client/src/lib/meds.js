@@ -144,6 +144,10 @@ export function toWarnings(interactions, meds, norm = (g) => g.toLowerCase()) {
         pair: i.pair,
         // Every interaction warning ends with the doctor/pharmacist suffix, in the user's language.
         text: t('ix.text', { who, a, b, level: t(`severity.${i.severity}`), suffix: doctorSuffix(useUi.getState().language) }),
+        // Split form for the InteractionWarning card (which always renders the suffix itself).
+        pairLabel: who,
+        body: t('ix.body', { a, b }),
+        suffix: doctorSuffix(useUi.getState().language),
         source: i.source,
       };
     });

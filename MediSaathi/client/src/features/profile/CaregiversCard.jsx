@@ -61,36 +61,48 @@ export function CaregiversCard() {
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <h2 className="text-xl font-bold">{t('invite.title')}</h2>
-        <p className="text-sm text-muted">{t('invite.hint')}</p>
+        <h2 className="ms-section-title">{t('invite.title')}</h2>
+        <p className="text-ink-muted">{t('invite.hint')}</p>
       </div>
       {links.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {links.map((l) => (
-            <li key={l.uid} className="inline-flex items-center gap-2 text-lg">
-              <UserRound className="size-5 text-primary" aria-hidden="true" />
+            <li key={l.uid} className="inline-flex items-center gap-2 text-body-lg font-semibold">
+              <UserRound className="size-6 text-primary" aria-hidden="true" />
               {l.name}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-muted">{t('invite.none')}</p>
+        <p className="text-ink-muted">{t('invite.none')}</p>
       )}
 
       {invite && !expired && (
-        <div className="rounded-2xl bg-primary-soft p-4 text-center" aria-live="polite">
+        <div
+          className="rounded-lg bg-primary-soft p-4 text-center text-on-primary-soft"
+          aria-live="polite"
+        >
           <p className="font-semibold">{t('invite.codeLabel')}</p>
-          <p className="my-2 font-mono text-4xl font-bold tracking-[0.3em]">{invite.code}</p>
-          <p className="text-muted">{t('invite.expiresIn', { time: mmss(left) })}</p>
+          <p className="my-2 font-display text-display font-bold tracking-[0.25em]">
+            {invite.code}
+          </p>
+          <p>{t('invite.expiresIn', { time: mmss(left) })}</p>
         </div>
       )}
-      {expired && <p className="font-semibold text-warning">{t('invite.expired')}</p>}
+      {expired && <p className="font-semibold text-caution">{t('invite.expired')}</p>}
       {error && (
-        <p role="alert" className="text-sm font-semibold text-danger">
+        <p role="alert" className="ms-field__error">
           {error}
         </p>
       )}
-      <Button variant={invite && !expired ? 'secondary' : 'primary'} icon={invite ? RefreshCw : UserPlus} loading={busy} onClick={newCode}>
+      <Button
+        size="lg"
+        block
+        variant={invite && !expired ? 'outlined' : 'tonal'}
+        icon={invite ? RefreshCw : UserPlus}
+        loading={busy}
+        onClick={newCode}
+      >
         {invite ? t('invite.again') : t('invite.button')}
       </Button>
     </Card>

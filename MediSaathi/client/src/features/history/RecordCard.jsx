@@ -17,23 +17,23 @@ export function RecordCard({ record, readOnly = false, onEdit, onDelete }) {
   return (
     <Card className="flex flex-col gap-2">
       <div className="flex items-start gap-3">
-        <div className="mt-1 flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+        <div className="mt-1 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-on-primary-soft">
           <Icon className="size-6" aria-hidden="true" />
         </div>
         <div className="flex-1">
-          <p className="text-sm font-bold text-muted">
+          <p className="text-label font-bold text-ink-muted">
             {t(`record.type.${record.type}`)} · {shortDate(record.date, language)}
           </p>
-          <p className="text-xl font-bold break-words">{record.title}</p>
+          <p className="text-title font-bold break-words">{record.title}</p>
           {record.details && (
             <p className="mt-1 whitespace-pre-line break-words">{record.details}</p>
           )}
         </div>
       </div>
       {!readOnly && (
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-3">
           <Button
-            variant="ghost"
+            variant="text"
             icon={Pencil}
             onClick={() => onEdit(record)}
             aria-label={t('record.editAria', { title: record.title })}
@@ -41,7 +41,7 @@ export function RecordCard({ record, readOnly = false, onEdit, onDelete }) {
             {t('record.edit')}
           </Button>
           <Button
-            variant="ghost"
+            variant="text"
             icon={Trash2}
             onClick={() => onDelete(record)}
             aria-label={t('record.deleteAria', { title: record.title })}

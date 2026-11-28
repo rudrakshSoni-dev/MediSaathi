@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Fingerprint, LockKeyhole, LogOut } from 'lucide-react';
+import { LockKeyhole, LogOut } from 'lucide-react';
 import { useSession } from '../store/session.js';
 import { useDevice } from '../store/device.js';
 import { verify } from '../native/biometric.js';
@@ -40,22 +40,22 @@ export function LockScreen() {
       role="dialog"
       aria-modal="true"
       aria-label={t('lock.title')}
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 bg-bg p-6 text-center"
+      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 bg-paper p-6 text-center"
     >
-      <div className="flex size-20 items-center justify-center rounded-3xl bg-primary text-primary-fg">
+      <div className="flex size-20 items-center justify-center rounded-lg bg-primary-soft text-on-primary-soft">
         <LockKeyhole className="size-10" aria-hidden="true" />
       </div>
       {ready && (
         <>
           <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-bold">{t('lock.title')}</h1>
-            <p className="text-muted">{t('lock.text')}</p>
+            <h1 className="font-display text-headline font-bold">{t('lock.title')}</h1>
+            <p className="text-body-lg text-ink-muted">{t('lock.text')}</p>
           </div>
           <div className="flex w-full max-w-sm flex-col gap-3">
-            <BigButton icon={Fingerprint} loading={busy} onClick={tryUnlock}>
+            <BigButton size="xl" icon="fingerprint" loading={busy} onClick={tryUnlock}>
               {t('lock.unlock')}
             </BigButton>
-            <Button variant="ghost" icon={LogOut} onClick={logout}>
+            <Button size="lg" block variant="outlined" icon={LogOut} onClick={logout}>
               {t('common.logout')}
             </Button>
           </div>

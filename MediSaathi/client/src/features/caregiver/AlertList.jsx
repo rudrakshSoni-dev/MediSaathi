@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, CheckCheck, Package, ShieldAlert, XCircle } from 'lucide-react';
+import { CheckCheck, Package, ShieldAlert } from 'lucide-react';
 import { useSession } from '../../store/session.js';
 import { useUi } from '../../store/ui.js';
 import { acknowledgeAlert, alertText } from '../../lib/caregiver.js';
@@ -6,11 +6,24 @@ import { longDate, time12 } from '../../lib/time.js';
 import { useT } from '../../i18n/index.js';
 import { Button } from '../../components/Button.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
+import { Icon } from '../../components/Icon.jsx';
 
 const TYPE = {
-  missed: { Icon: XCircle, cls: 'text-danger', key: 'alert.type.missed' },
-  refill: { Icon: Package, cls: 'text-warning', key: 'alert.type.refill' },
-  interaction: { Icon: ShieldAlert, cls: 'text-warning', key: 'alert.type.interaction' },
+  missed: { glyph: <Icon name="x" />, tone: 'missed', key: 'alert.type.missed' },
+  refill: {
+    glyph: <Package className="size-7" aria-hidden="true" />,
+    tone: 'caution',
+    key: 'alert.type.refill',
+  },
+  interaction: {
+    glyph: <ShieldAlert className="size-7" aria-hidden="true" />,
+    tone: 'caution',
+    key: 'alert.type.interaction',
+  },
+};
+const TONE = {
+  missed: 'border-3 border-missed bg-missed-soft text-on-missed-soft',
+  caution: 'border-3 border-caution bg-caution-soft text-on-caution-soft',
 };
 
 /**
@@ -23,35 +36,48 @@ export function AlertList({ patientUid, alerts, tz }) {
   const language = useUi((s) => s.language);
   const toast = useUi((s) => s.toast);
 
-  if (!alerts.length) return <EmptyState icon={CheckCheck} title={t('alert.emptyTitle')} text={t('alert.emptyText')} />;
+  if (!alerts.length)
+    return (
+      <EmptyState icon={CheckCheck} title={t('alert.emptyTitle')} text={t('alert.emptyText')} />
+    );
 
-  const ack = (a) => acknowledgeAlert(patientUid, a.id, me).catch(() => toast(t('errors.save'), 'error'));
+  const ack = (a) =>
+    acknowledgeAlert(patientUid, a.id, me).catch(() => toast(t('errors.save'), 'error'));
 
   return (
     <ul className="flex flex-col gap-3">
       {alerts.map((a) => {
-        const { Icon, cls, key } = TYPE[a.type] ?? { Icon: AlertTriangle, cls: 'text-warning', key: 'alert.type.other' };
+        const { glyph, tone, key } = TYPE[a.type] ?? {
+          glyph: <Icon name="alert" />,
+          tone: 'caution',
+          key: 'alert.type.other',
+        };
         return (
-          <li key={a.id} className={`rounded-2xl border-2 bg-surface p-4 ${a.acknowledged ? 'border-border' : 'border-danger'}`}>
+          <li
+            key={a.id}
+            className={`rounded-lg p-4 ${a.acknowledged ? 'border-2 border-outline-soft bg-surface' : TONE[tone]}`}
+          >
             <div className="flex items-start gap-3">
-              <Icon className={`mt-1 size-6 shrink-0 ${cls}`} aria-hidden="true" />
+              <span className="mt-0.5 shrink-0">{glyph}</span>
               <div className="min-w-0 flex-1">
-                <p className={`font-bold ${cls}`}>{t(key)}</p>
-                <p className="text-lg">{alertText(a, t, tz)}</p>
+                <p className="font-bold">{t(key)}</p>
+                <p className="text-body-lg">{alertText(a, t, tz)}</p>
                 {a.createdAt && (
-                  <p className="text-sm text-muted">
+                  <p className="opacity-90">
                     {longDate(a.createdAt, tz, language)} · {time12(a.createdAt, tz)}
                   </p>
                 )}
               </div>
             </div>
             {a.acknowledged ? (
-              <p className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-muted">
-                <Check className="size-4" aria-hidden="true" />
-                {t('alert.acked')}
+              <p className="mt-2">
+                <span className="ms-chip ms-chip--skipped">
+                  <Icon name="check" size={22} />
+                  {t('alert.acked')}
+                </span>
               </p>
             ) : (
-              <Button className="mt-3" icon={Check} onClick={() => ack(a)}>
+              <Button className="mt-3" variant="tonal" icon="check" onClick={() => ack(a)}>
                 {t('alert.ack')}
               </Button>
             )}

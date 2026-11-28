@@ -8,6 +8,7 @@ import { t } from '../i18n/index.js';
 import { router } from '../app/routes.jsx';
 import { onReminderAction, setupReminders } from './notifications.js';
 import { registerPush } from './push.js';
+import { initBackButton } from './back.js';
 
 /** Lock again after this long in the background (PLAN §0). */
 const LOCK_AFTER_MS = 2 * 60 * 1000;
@@ -73,6 +74,7 @@ function decideInitialLock() {
 /** Native startup (PLAN §8.2.1): channel, listeners, app lock. No-op on web. */
 export function initNative() {
   if (!isNative) return;
+  initBackButton();
   onReminderAction(handleReminderAction);
   setupReminders().catch(() => {});
   useDevice

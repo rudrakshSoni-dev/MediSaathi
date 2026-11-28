@@ -24,4 +24,3 @@ export function usePatientDoses(uid, today, tz, days = 1) {
   }, [today, tz, days]);
   return useDoseEvents(uid, { from, to });
 }
-

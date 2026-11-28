@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getPref, setPref } from '../native/prefs.js';
+import { syncStatusBar } from '../native/statusBar.js';
 
 let toastSeq = 0;
 const media = typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -8,6 +9,7 @@ function applyTheme(theme, largeText) {
   const dark = theme === 'dark' || (theme === 'system' && media?.matches);
   document.documentElement.classList.toggle('dark', !!dark);
   document.documentElement.classList.toggle('large-text', !!largeText);
+  syncStatusBar(!!dark);
 }
 
 function applyLanguage(language) {
@@ -56,11 +58,15 @@ export const useUi = create((set, get) => ({
     if (typeof largeText === 'boolean') get().setLargeText(largeText);
     if (['en', 'hi'].includes(language)) get().setLanguage(language);
   },
-  /** @param {string} text already translated @param {'info'|'success'|'error'} [kind] */
-  toast(text, kind = 'info') {
+  /**
+   * Snackbar message (one shown at a time, 8 s).
+   * @param {string} text already translated @param {'info'|'success'|'error'} [kind]
+   * @param {{ label: string, icon?: string, onClick: () => void }} [action] at most one (usually Undo)
+   */
+  toast(text, kind = 'info', action) {
     const id = ++toastSeq;
-    set({ toasts: [...get().toasts, { id, text, kind }] });
-    setTimeout(() => get().dismiss(id), 4000);
+    set({ toasts: [...get().toasts, { id, text, kind, action }].slice(-3) });
+    setTimeout(() => get().dismiss(id), 8000);
   },
   dismiss(id) {
     set({ toasts: get().toasts.filter((t) => t.id !== id) });

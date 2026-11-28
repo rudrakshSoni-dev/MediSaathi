@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router';
+import { Trash2 } from 'lucide-react';
 import { MED_COLORS, TZ_DEFAULT, buildSchedule, localDateStr, medicationSchema } from '@ms/shared';
 import synonymsData from '@data/synonyms.json';
 import { useSession } from '../../store/session.js';
@@ -17,6 +17,9 @@ import { Stepper } from '../../components/Stepper.jsx';
 import { PillDot } from '../../components/PillDot.jsx';
 import { BigButton } from '../../components/BigButton.jsx';
 import { Button } from '../../components/Button.jsx';
+import { IconButton } from '../../components/IconButton.jsx';
+import { TopAppBar } from '../../components/TopAppBar.jsx';
+import { Icon } from '../../components/Icon.jsx';
 import { DrugAutocomplete } from './DrugAutocomplete.jsx';
 import { InteractionSheet } from './InteractionSheet.jsx';
 
@@ -59,7 +62,13 @@ export function MedFormScreen() {
   // Auto-fill times from meal times whenever frequency / meal relation change (not for custom).
   useEffect(() => {
     if (f.frequency === 'custom') return;
-    setF((s) => ({ ...s, times: buildSchedule({ frequency: s.frequency, mealRelation: s.mealRelation }, profile.mealTimes) }));
+    setF((s) => ({
+      ...s,
+      times: buildSchedule(
+        { frequency: s.frequency, mealRelation: s.mealRelation },
+        profile.mealTimes,
+      ),
+    }));
   }, [f.frequency, f.mealRelation, profile.mealTimes]);
 
   function onSelectDrug(d) {
@@ -95,7 +104,10 @@ export function MedFormScreen() {
     e.preventDefault();
     const parsed = medicationSchema.safeParse({
       ...f,
-      generics: f.generics.split(',').map((g) => g.trim()).filter(Boolean),
+      generics: f.generics
+        .split(',')
+        .map((g) => g.trim())
+        .filter(Boolean),
       times: [...new Set(f.times.filter(Boolean))].sort(),
       startDate: localDateStr(new Date(), tz),
       endDate: null,
@@ -126,54 +138,83 @@ export function MedFormScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <Link to="/p/meds" aria-label={t('form.back')} className="flex size-12 items-center justify-center rounded-full hover:bg-surface-2">
-          <ArrowLeft className="size-6" aria-hidden="true" />
-        </Link>
-        <h1 className="text-3xl font-bold">{t('form.title')}</h1>
-      </div>
+      <TopAppBar title={t('form.title')} back="/p/meds" backLabel={t('form.back')} />
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <Card className="flex flex-col gap-4">
-          <DrugAutocomplete value={f.brandName} onChange={set('brandName')} onSelect={onSelectDrug} error={errors.brandName} />
-          <Field label={t('form.inside')} hint={t('form.insideHint')} value={f.generics} onChange={set('generics')} error={errors.generics} />
-          <Field label={t('form.strength')} placeholder={t('form.strengthPh')} value={f.strength} onChange={set('strength')} />
+          <DrugAutocomplete
+            value={f.brandName}
+            onChange={set('brandName')}
+            onSelect={onSelectDrug}
+            error={errors.brandName}
+          />
+          <Field
+            label={t('form.inside')}
+            hint={t('form.insideHint')}
+            value={f.generics}
+            onChange={set('generics')}
+            error={errors.generics}
+          />
+          <Field
+            label={t('form.strength')}
+            placeholder={t('form.strengthPh')}
+            value={f.strength}
+            onChange={set('strength')}
+          />
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <Segmented label={t('form.often')} value={f.frequency} options={FREQ.map((v) => ({ value: v, label: t(`freq.${v}`) }))} onChange={set('frequency')} />
-          <Segmented label={t('form.food')} value={f.mealRelation} options={MEAL.map(([v, k]) => ({ value: v, label: t(k) }))} onChange={set('mealRelation')} />
+          <Segmented
+            label={t('form.often')}
+            value={f.frequency}
+            options={FREQ.map((v) => ({ value: v, label: t(`freq.${v}`) }))}
+            onChange={set('frequency')}
+          />
+          <Segmented
+            label={t('form.food')}
+            value={f.mealRelation}
+            options={MEAL.map(([v, k]) => ({ value: v, label: t(k) }))}
+            onChange={set('mealRelation')}
+          />
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 font-semibold">{t('form.times')}</legend>
+            <legend className="ms-field__label mb-1">{t('form.times')}</legend>
             {f.times.map((tm, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <input
-                  type="time"
-                  aria-label={t('form.timeN', { n: i + 1 })}
-                  value={tm}
-                  onChange={(e) => setTime(i, e.target.value)}
-                  className="min-h-12 flex-1 rounded-xl border-2 border-border bg-surface px-3 text-lg text-fg"
-                />
-                <span className="w-24 text-muted">{tm ? hhmmTo12(tm) : ''}</span>
+              <div key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <div className="ms-field__box min-w-[9rem] flex-1">
+                  <Icon name="clock" size={24} />
+                  <input
+                    type="time"
+                    aria-label={t('form.timeN', { n: i + 1 })}
+                    value={tm}
+                    onChange={(e) => setTime(i, e.target.value)}
+                    className="ms-field__input"
+                  />
+                </div>
+                <span className="shrink-0 text-ink-muted">{tm ? hhmmTo12(tm) : ''}</span>
                 {f.frequency === 'custom' && f.times.length > 1 && (
-                  <button
-                    type="button"
-                    aria-label={t('form.removeTime', { n: i + 1 })}
-                    onClick={() => setF((s) => ({ ...s, times: s.times.filter((_, j) => j !== i) }))}
-                    className="flex size-12 items-center justify-center rounded-xl text-danger hover:bg-danger-soft"
-                  >
-                    <Trash2 className="size-5" aria-hidden="true" />
-                  </button>
+                  <IconButton
+                    icon={Trash2}
+                    label={t('form.removeTime', { n: i + 1 })}
+                    onClick={() =>
+                      setF((s) => ({ ...s, times: s.times.filter((_, j) => j !== i) }))
+                    }
+                    className="text-missed"
+                  />
                 )}
               </div>
             ))}
             {f.frequency === 'custom' && f.times.length < 8 && (
-              <Button variant="ghost" icon={Plus} onClick={() => setF((s) => ({ ...s, times: [...s.times, '12:00'] }))}>
+              <Button
+                variant="text"
+                icon="plus"
+                onClick={() => setF((s) => ({ ...s, times: [...s.times, '12:00'] }))}
+              >
                 {t('form.addTime')}
               </Button>
             )}
             {errors.times && (
-              <p role="alert" className="text-sm font-semibold text-danger">
+              <p role="alert" className="ms-field__error">
+                <Icon name="alert" size={22} />
                 {errors.times}
               </p>
             )}
@@ -181,12 +222,31 @@ export function MedFormScreen() {
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <Stepper label={t('form.perDose')} value={f.dosePerIntake} onChange={set('dosePerIntake')} min={0.5} max={10} step={0.5} />
-          <Stepper label={t('form.stock')} value={f.stockCount} onChange={set('stockCount')} min={0} max={1000} />
-          <Stepper label={t('form.refill')} value={f.refillThreshold} onChange={set('refillThreshold')} min={0} max={100} />
+          <Stepper
+            label={t('form.perDose')}
+            value={f.dosePerIntake}
+            onChange={set('dosePerIntake')}
+            min={0.5}
+            max={10}
+            step={0.5}
+          />
+          <Stepper
+            label={t('form.stock')}
+            value={f.stockCount}
+            onChange={set('stockCount')}
+            min={0}
+            max={1000}
+          />
+          <Stepper
+            label={t('form.refill')}
+            value={f.refillThreshold}
+            onChange={set('refillThreshold')}
+            min={0}
+            max={100}
+          />
           <fieldset>
-            <legend className="mb-2 font-semibold">{t('form.color')}</legend>
-            <div role="radiogroup" className="flex flex-wrap gap-2">
+            <legend className="ms-field__label mb-2">{t('form.color')}</legend>
+            <div role="radiogroup" className="flex flex-wrap gap-3">
               {MED_COLORS.map((c) => (
                 <button
                   key={c}
@@ -195,17 +255,24 @@ export function MedFormScreen() {
                   aria-checked={f.color === c}
                   aria-label={t(`color.${c}`)}
                   onClick={() => set('color')(c)}
-                  className={`flex size-12 items-center justify-center rounded-full border-2 ${f.color === c ? 'border-fg' : 'border-transparent'}`}
+                  className={`flex size-[var(--touch-min)] items-center justify-center rounded-full border-3 ${f.color === c ? 'border-ink bg-surface-2' : 'border-outline-soft'}`}
                 >
-                  <PillDot color={c} className="size-8" />
+                  <PillDot color={c} className="!size-8" />
                 </button>
               ))}
             </div>
           </fieldset>
-          <Field label={t('form.notes')} value={f.notes} onChange={set('notes')} maxLength={200} />
+          <Field
+            label={t('form.notes')}
+            value={f.notes}
+            onChange={set('notes')}
+            maxLength={200}
+            multiline
+            rows={3}
+          />
         </Card>
 
-        <BigButton type="submit" icon={Save}>
+        <BigButton type="submit" icon="check">
           {t('form.save')}
         </BigButton>
       </form>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
-import { AlertTriangle, ArrowLeft, Pill } from 'lucide-react';
+import { useParams } from 'react-router';
+import { AlertTriangle } from 'lucide-react';
 import { TZ_DEFAULT, localDayRange, slotOf } from '@ms/shared';
 import { useSession } from '../../store/session.js';
 import { useUserDoc } from '../../hooks/useUserDoc.js';
@@ -13,7 +13,9 @@ import { Segmented } from '../../components/Segmented.jsx';
 import { Spinner } from '../../components/Spinner.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { Card } from '../../components/Card.jsx';
-import { PillDot } from '../../components/PillDot.jsx';
+import { MedicineRow } from '../../components/MedicineRow.jsx';
+import { TopAppBar } from '../../components/TopAppBar.jsx';
+import { Icon, icon } from '../../components/Icon.jsx';
 import { DoseCard } from '../today/DoseCard.jsx';
 import { AlertList } from './AlertList.jsx';
 import { AdherenceBars } from '../history/AdherenceBars.jsx';
@@ -21,7 +23,13 @@ import { HealthRecordTab } from '../history/HealthRecordTab.jsx';
 import { PastMedicines } from '../history/PastMedicines.jsx';
 import { useNow, usePatientDoses } from './usePatientToday.js';
 
-const SLOTS = ['morning', 'afternoon', 'evening', 'night'];
+const SLOTS = [
+  ['morning', 'sunrise'],
+  ['afternoon', 'sun'],
+  ['evening', 'sunset'],
+  ['night', 'moon'],
+];
+const MedsIcon = icon('meds');
 
 /** Caregiver view of one patient: Today (read-only), Medicines, History, Health record, Alerts. */
 export function PatientDetailScreen() {
@@ -41,19 +49,10 @@ export function PatientDetailScreen() {
   const todayDoses = week.filter((d) => d.scheduledAt >= dayStart);
   const unread = alerts.filter((a) => !a.acknowledged).length;
 
-  const back = (
-    <Link
-      to="/c/dashboard"
-      className="inline-flex min-h-12 items-center gap-2 font-semibold text-primary"
-    >
-      <ArrowLeft className="size-5" aria-hidden="true" />
-      {t('cg.back')}
-    </Link>
-  );
   if (!linked || error) {
     return (
       <div className="flex flex-col gap-4">
-        {back}
+        <TopAppBar title={t('cg.back')} back="/c/dashboard" backLabel={t('cg.back')} />
         <EmptyState icon={AlertTriangle} title={t('cg.notLinked')} />
       </div>
     );
@@ -62,8 +61,7 @@ export function PatientDetailScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      {back}
-      <h1 className="text-3xl font-bold">{patient?.name}</h1>
+      <TopAppBar title={patient?.name} back="/c/dashboard" backLabel={t('cg.back')} />
       <Segmented
         label={t('cg.view')}
         value={tab}
@@ -82,14 +80,17 @@ export function PatientDetailScreen() {
 
       {tab === 'today' &&
         (todayDoses.length === 0 ? (
-          <EmptyState icon={Pill} title={t('cg.noDosesToday')} />
+          <EmptyState icon={MedsIcon} title={t('cg.noDosesToday')} />
         ) : (
-          SLOTS.map((key) => {
+          SLOTS.map(([key, ic]) => {
             const list = todayDoses.filter((d) => slotOf(localHHmm(d.scheduledAt, tz)) === key);
             if (!list.length) return null;
             return (
               <section key={key} className="flex flex-col gap-3">
-                <h2 className="text-lg font-bold text-muted">{t(`today.slot.${key}`)}</h2>
+                <h2 className="ms-group">
+                  <Icon name={ic} />
+                  {t(`today.slot.${key}`)}
+                </h2>
                 {list.map((d) => (
                   <DoseCard
                     key={d.id}
@@ -107,39 +108,30 @@ export function PatientDetailScreen() {
 
       {tab === 'meds' &&
         (meds.length === 0 ? (
-          <EmptyState icon={Pill} title={t('meds.emptyTitle')} />
+          <EmptyState icon={MedsIcon} title={t('meds.emptyTitle')} />
         ) : (
-          <ul className="flex flex-col gap-3">
-            {meds.map((m) => {
-              const days = daysLeft(m);
-              return (
-                <li key={m.id}>
-                  <Card className="flex items-start gap-3">
-                    <PillDot color={m.color} className="mt-2 size-5" />
-                    <div className="flex-1">
-                      <p className="text-xl font-bold">{m.brandName}</p>
-                      <p className="text-sm text-muted">
-                        {[m.strength, m.generics?.join(' + ')].filter(Boolean).join(' · ')}
-                      </p>
-                      <p className="mt-1">
-                        {m.times.map(hhmmTo12).join(', ')} · {t(foodKey(m.mealRelation))}
-                      </p>
-                      <p className="text-muted">
-                        {t('meds.left', { n: Math.max(0, m.stockCount ?? 0) })}
-                        {days !== null &&
-                          ` · ${days === 1 ? t('meds.day') : t('meds.days', { n: days })}`}
-                      </p>
-                      {isLowStock(m) && (
-                        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-warning-soft px-3 py-1 text-sm font-bold text-warning">
-                          <AlertTriangle className="size-4" aria-hidden="true" />
-                          {t('meds.low')}
-                        </span>
-                      )}
-                    </div>
-                  </Card>
-                </li>
-              );
-            })}
+          <ul className="ms-list divide-y divide-outline-soft">
+            {[...meds]
+              .sort((a, b) => Number(isLowStock(b)) - Number(isLowStock(a)))
+              .map((m) => {
+                const days = daysLeft(m);
+                const stock =
+                  t('meds.left', { n: Math.max(0, m.stockCount ?? 0) }) +
+                  (days !== null
+                    ? ` · ${days === 1 ? t('meds.day') : t('meds.days', { n: days })}`
+                    : '');
+                return (
+                  <li key={m.id}>
+                    <MedicineRow
+                      name={m.brandName}
+                      color={m.color}
+                      low={isLowStock(m)}
+                      meta={`${m.times.map(hhmmTo12).join(', ')} · ${t(foodKey(m.mealRelation))}`}
+                      sub={[m.strength, m.generics?.join(' + '), stock].filter(Boolean).join(' · ')}
+                    />
+                  </li>
+                );
+              })}
           </ul>
         ))}
 

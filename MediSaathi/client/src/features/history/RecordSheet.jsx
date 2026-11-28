@@ -1,5 +1,4 @@
-import { useEffect, useId, useState } from 'react';
-import { Save } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { HEALTH_RECORD_TYPES, healthRecordSchema, localDateStr } from '@ms/shared';
 import { useT } from '../../i18n/index.js';
 import { Sheet } from '../../components/Sheet.jsx';
@@ -21,7 +20,6 @@ const empty = (tz) => ({
  */
 export function RecordSheet({ open, record, tz, onClose, onSave }) {
   const t = useT();
-  const detailsId = useId();
   const [form, setForm] = useState(() => empty(tz));
   const [errors, setErrors] = useState({});
 
@@ -71,7 +69,7 @@ export function RecordSheet({ open, record, tz, onClose, onSave }) {
     >
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <fieldset>
-          <legend className="mb-2 font-semibold">{t('record.typeLabel')}</legend>
+          <legend className="ms-field__label mb-2">{t('record.typeLabel')}</legend>
           <FilterChips
             label={t('record.typeLabel')}
             value={form.type}
@@ -98,29 +96,17 @@ export function RecordSheet({ open, record, tz, onClose, onSave }) {
           onChange={set('date')}
           error={errors.date}
         />
-        <div className="flex flex-col gap-1">
-          <label htmlFor={detailsId} className="font-semibold">
-            {t('record.detailsLabel')}
-          </label>
-          <textarea
-            id={detailsId}
-            rows={3}
-            maxLength={500}
-            value={form.details}
-            onChange={set('details')}
-            aria-invalid={!!errors.details || undefined}
-            className={`rounded-xl border-2 bg-surface px-3 py-2 text-lg text-fg placeholder:text-muted ${errors.details ? 'border-danger' : 'border-border'}`}
-          />
-          <p className="text-sm text-muted">
-            {t('record.detailsHint', { n: form.details.length })}
-          </p>
-          {errors.details && (
-            <p role="alert" className="text-sm font-semibold text-danger">
-              {errors.details}
-            </p>
-          )}
-        </div>
-        <BigButton type="submit" icon={Save}>
+        <Field
+          label={t('record.detailsLabel')}
+          multiline
+          rows={3}
+          maxLength={500}
+          value={form.details}
+          onChange={set('details')}
+          hint={t('record.detailsHint', { n: form.details.length })}
+          error={errors.details}
+        />
+        <BigButton type="submit" icon="check">
           {t('record.save')}
         </BigButton>
       </form>

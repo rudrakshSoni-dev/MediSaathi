@@ -12,7 +12,7 @@ export function LanguageSwitch({ onChange }) {
     <Segmented
       label={
         <span className="inline-flex items-center gap-2">
-          <Languages className="size-5" aria-hidden="true" />
+          <Languages className="size-6" aria-hidden="true" />
           {t('lang.label')}
         </span>
       }

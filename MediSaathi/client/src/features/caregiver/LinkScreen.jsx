@@ -8,6 +8,7 @@ import { useT } from '../../i18n/index.js';
 import { Card } from '../../components/Card.jsx';
 import { Field } from '../../components/Field.jsx';
 import { BigButton } from '../../components/BigButton.jsx';
+import { TopAppBar } from '../../components/TopAppBar.jsx';
 
 const KNOWN = ['INVITE_INVALID', 'INVITE_EXPIRED', 'RATE_LIMITED', 'OFFLINE'];
 
@@ -26,7 +27,10 @@ export function LinkScreen() {
     setError('');
     setBusy(true);
     try {
-      const { patientUid, patientName } = await api('/api/caregiver/link', { method: 'POST', body: { code } });
+      const { patientUid, patientName } = await api('/api/caregiver/link', {
+        method: 'POST',
+        body: { code },
+      });
       toast(t('link.done', { name: patientName }), 'success');
       navigate(`/c/patients/${patientUid}`, { replace: true });
     } catch (err) {
@@ -36,9 +40,9 @@ export function LinkScreen() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-4">
-      <h1 className="text-3xl font-bold">{t('link.title')}</h1>
-      <p className="text-muted">{t('link.intro')}</p>
+    <div className="mx-auto flex w-full max-w-[calc(480*var(--u))] flex-col gap-4">
+      <TopAppBar title={t('link.title')} />
+      <p className="text-body-lg text-ink-muted">{t('link.intro')}</p>
       <form onSubmit={onSubmit} noValidate>
         <Card className="flex flex-col gap-4">
           <Field
@@ -49,7 +53,7 @@ export function LinkScreen() {
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             error={error}
-            className="[&_input]:text-center [&_input]:text-3xl [&_input]:tracking-[0.4em]"
+            className="[&_input]:text-center [&_input]:font-display [&_input]:text-headline [&_input]:tracking-[0.4em]"
           />
           <BigButton type="submit" icon={Link2} loading={busy}>
             {t('link.submit')}

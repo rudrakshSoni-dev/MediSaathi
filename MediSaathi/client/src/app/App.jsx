@@ -8,6 +8,8 @@ import { BiometricOffer } from './BiometricOffer.jsx';
 export function App() {
   return (
     <ErrorBoundary>
+      <div className="ms-sysbar ms-sysbar--top" aria-hidden="true" />
+      <div className="ms-sysbar ms-sysbar--bottom" aria-hidden="true" />
       <RouterProvider router={router} />
       <BiometricOffer />
       <LockScreen />

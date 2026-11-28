@@ -1,14 +1,14 @@
-import { Check, SkipForward, XCircle } from 'lucide-react';
 import { addDaysToDateStr, localDateStr } from '@ms/shared';
 import { formatInTimeZone } from 'date-fns-tz';
 import { hi as hiLocale } from 'date-fns/locale';
 import { useUi } from '../../store/ui.js';
 import { useT } from '../../i18n/index.js';
+import { Icon } from '../../components/Icon.jsx';
 
 const PARTS = [
-  { key: 'taken', cls: 'bg-success', Icon: Check, label: 'history.taken' },
-  { key: 'missed', cls: 'bg-danger', Icon: XCircle, label: 'history.missed' },
-  { key: 'skipped', cls: 'bg-muted', Icon: SkipForward, label: 'history.skipped' },
+  { key: 'taken', cls: 'bg-taken text-on-taken', icon: 'check', label: 'history.taken' },
+  { key: 'missed', cls: 'bg-missed text-on-missed', icon: 'x', label: 'history.missed' },
+  { key: 'skipped', cls: 'bg-skipped text-paper', icon: 'skip', label: 'history.skipped' },
 ];
 
 /**
@@ -38,15 +38,17 @@ export function AdherenceBars({ doses, today, tz }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-lg">
+      <p className="text-body-lg font-semibold">
         {pct === null ? t('history.noData') : t('history.adherence', { pct, taken, total: done })}
       </p>
-      <div className="flex h-48 items-end gap-2" role="img" aria-label={t('history.chartAria')}>
+      <div className="flex h-48 items-end gap-1" role="img" aria-label={t('history.chartAria')}>
         {days.map((d) => (
-          <div key={d.date} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-sm font-semibold">{d.total ? `${d.taken}/${d.total}` : '–'}</span>
+          <div key={d.date} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+            <span className="ms-chart-label font-semibold">
+              {d.total ? `${d.taken}/${d.total}` : '–'}
+            </span>
             <div
-              className="flex w-full max-w-12 flex-col-reverse overflow-hidden rounded-lg"
+              className="flex w-full max-w-12 flex-col-reverse gap-0.5 overflow-hidden rounded-sm"
               style={{ height: `${(d.total / max) * 75}%` }}
             >
               {PARTS.map(
@@ -54,15 +56,15 @@ export function AdherenceBars({ doses, today, tz }) {
                   d[p.key] > 0 && <div key={p.key} className={p.cls} style={{ flex: d[p.key] }} />,
               )}
             </div>
-            <span className="text-sm text-muted">{dayLabel(d.date)}</span>
+            <span className="ms-chart-label text-ink-muted">{dayLabel(d.date)}</span>
           </div>
         ))}
       </div>
-      <ul className="flex flex-wrap gap-4 text-sm">
-        {PARTS.map(({ key, cls, Icon, label }) => (
+      <ul className="flex flex-wrap gap-x-4 gap-y-2 text-label font-semibold">
+        {PARTS.map(({ key, cls, icon, label }) => (
           <li key={key} className="inline-flex items-center gap-2">
-            <span className={`inline-flex size-5 items-center justify-center rounded ${cls}`}>
-              <Icon className="size-3.5 text-white dark:text-bg" aria-hidden="true" />
+            <span className={`inline-flex size-7 items-center justify-center rounded-sm ${cls}`}>
+              <Icon name={icon} size={18} />
             </span>
             {t(label)}: {days.reduce((s, d) => s + d[key], 0)}
           </li>

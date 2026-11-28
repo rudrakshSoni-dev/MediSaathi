@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ClipboardList, Plus, Trash2 } from 'lucide-react';
+import { ClipboardList, Trash2 } from 'lucide-react';
 import { HEALTH_RECORD_TYPES, TZ_DEFAULT } from '@ms/shared';
 import { useUi } from '../../store/ui.js';
 import { requireUnlock } from '../../store/device.js';
@@ -9,8 +9,7 @@ import { addRecord, deleteRecord, updateRecord } from '../../lib/healthRecords.j
 import { Spinner } from '../../components/Spinner.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { BigButton } from '../../components/BigButton.jsx';
-import { Button } from '../../components/Button.jsx';
-import { Sheet } from '../../components/Sheet.jsx';
+import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { FilterChips } from '../../components/FilterChips.jsx';
 import { RecordCard } from './RecordCard.jsx';
 import { RecordSheet } from './RecordSheet.jsx';
@@ -54,7 +53,7 @@ export function HealthRecordTab({ uid, tz = TZ_DEFAULT, readOnly = false }) {
   return (
     <div className="flex flex-col gap-4">
       {!readOnly && (
-        <BigButton icon={Plus} onClick={() => setEditing({})}>
+        <BigButton icon="plus" onClick={() => setEditing({})}>
           {t('record.add')}
         </BigButton>
       )}
@@ -71,22 +70,22 @@ export function HealthRecordTab({ uid, tz = TZ_DEFAULT, readOnly = false }) {
         <>
           {keyFacts.length > 0 && (
             <section className="flex flex-col gap-2">
-              <h2 className="text-lg font-bold">{t('record.keyFacts')}</h2>
+              <h2 className="ms-section-title">{t('record.keyFacts')}</h2>
               <ul className="flex flex-wrap gap-2">
                 {keyFacts.map((r) => {
                   const Icon = RECORD_ICONS[r.type];
                   const cls =
                     r.type === 'allergy'
-                      ? 'bg-danger-soft text-danger'
-                      : 'bg-primary-soft text-primary';
+                      ? 'bg-missed-soft text-on-missed-soft'
+                      : 'bg-primary-soft text-on-primary-soft';
                   return (
                     <li
                       key={r.id}
-                      className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3 py-1 font-bold ${cls}`}
+                      className={`inline-flex min-h-10 items-center gap-2 rounded-sm px-3 py-1 font-bold ${cls}`}
                     >
                       <Icon className="size-5 shrink-0" aria-hidden="true" />
                       <span className="sr-only">{t(`record.type.${r.type}`)}:</span>
-                      <span className="text-fg">{r.title}</span>
+                      <span>{r.title}</span>
                     </li>
                   );
                 })}
@@ -109,7 +108,7 @@ export function HealthRecordTab({ uid, tz = TZ_DEFAULT, readOnly = false }) {
           />
 
           {shown.length === 0 ? (
-            <p className="py-6 text-center text-muted">{t('record.noneOfType')}</p>
+            <p className="py-6 text-center text-ink-muted">{t('record.noneOfType')}</p>
           ) : (
             <ul className="flex flex-col gap-3">
               {shown.map((r) => (
@@ -136,21 +135,17 @@ export function HealthRecordTab({ uid, tz = TZ_DEFAULT, readOnly = false }) {
             onClose={() => setEditing(null)}
             onSave={save}
           />
-          <Sheet
+          <ConfirmDialog
             open={!!toDelete}
-            onClose={() => setToDelete(null)}
             title={t('record.deleteTitle', { title: toDelete?.title ?? '' })}
+            confirmLabel={t('record.deleteYes')}
+            cancelLabel={t('record.keep')}
+            confirmIcon={Trash2}
+            onConfirm={confirmDelete}
+            onCancel={() => setToDelete(null)}
           >
-            <p className="mb-4 text-muted">{t('record.deleteText')}</p>
-            <div className="flex flex-col gap-3">
-              <Button size="lg" variant="danger" icon={Trash2} onClick={confirmDelete}>
-                {t('record.deleteYes')}
-              </Button>
-              <Button size="lg" variant="secondary" onClick={() => setToDelete(null)}>
-                {t('common.cancel')}
-              </Button>
-            </div>
-          </Sheet>
+            {t('record.deleteText')}
+          </ConfirmDialog>
         </>
       )}
     </div>

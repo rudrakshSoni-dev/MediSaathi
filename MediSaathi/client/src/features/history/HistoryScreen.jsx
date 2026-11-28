@@ -4,6 +4,7 @@ import { useSession } from '../../store/session.js';
 import { useT } from '../../i18n/index.js';
 import { Segmented } from '../../components/Segmented.jsx';
 import { Card } from '../../components/Card.jsx';
+import { TopAppBar } from '../../components/TopAppBar.jsx';
 import { useNow, usePatientDoses } from '../caregiver/usePatientToday.js';
 import { AdherenceBars } from './AdherenceBars.jsx';
 import { MissedDoseList } from './MissedDoseList.jsx';
@@ -21,7 +22,7 @@ export function HistoryScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{t('history.title')}</h1>
+      <TopAppBar title={t('history.title')} />
       <Segmented
         label={t('history.view')}
         value={tab}

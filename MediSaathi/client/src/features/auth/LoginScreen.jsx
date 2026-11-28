@@ -12,9 +12,15 @@ import { Field } from '../../components/Field.jsx';
 import { BigButton } from '../../components/BigButton.jsx';
 import { Button } from '../../components/Button.jsx';
 import { LanguageSwitch } from '../../components/LanguageSwitch.jsx';
+import { Banner } from '../../components/Banner.jsx';
 import { useT } from '../../i18n/index.js';
 
-const STALE = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/user-disabled'];
+const STALE = [
+  'auth/invalid-credential',
+  'auth/wrong-password',
+  'auth/user-not-found',
+  'auth/user-disabled',
+];
 
 export function LoginScreen() {
   const t = useT();
@@ -33,7 +39,8 @@ export function LoginScreen() {
     try {
       await signInWithEmailAndPassword(auth, mail, password);
       // Phone: offer fingerprint sign-in unless this account already has it (PLAN §8.3).
-      if (isNative && bioAvailable && !(savedLogin && savedEmail === mail)) offerLogin(mail, password);
+      if (isNative && bioAvailable && !(savedLogin && savedEmail === mail))
+        offerLogin(mail, password);
       // PublicOnly redirects once the profile loads.
     } catch (err) {
       setError(authMessage(err));
@@ -65,27 +72,54 @@ export function LoginScreen() {
       <LanguageSwitch />
       {showFingerprint && (
         <>
-          <Button size="lg" block icon={Fingerprint} loading={busy === 'fingerprint'} disabled={!!busy} onClick={onFingerprint} className="min-h-20 text-xl">
+          <Button
+            size="xl"
+            block
+            icon={Fingerprint}
+            loading={busy === 'fingerprint'}
+            disabled={!!busy}
+            onClick={onFingerprint}
+          >
             {t('bio.signIn')}
           </Button>
-          <p className="text-center text-muted">{t('bio.orPassword')}</p>
+          <p className="text-center text-ink-muted">{t('bio.orPassword')}</p>
         </>
       )}
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <Field label={t('login.email')} type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field label={t('login.password')} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        {error && (
-          <p role="alert" className="rounded-xl bg-danger-soft p-3 font-semibold text-fg">
-            {error}
-          </p>
-        )}
-        <BigButton type="submit" variant={showFingerprint ? 'secondary' : 'primary'} icon={LogIn} loading={busy === 'password'} disabled={!!busy}>
+        <Field
+          label={t('login.email')}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Field
+          label={t('login.password')}
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        {error && <Banner tone="error">{error}</Banner>}
+        <BigButton
+          type="submit"
+          variant={showFingerprint ? 'outlined' : 'filled'}
+          icon={LogIn}
+          loading={busy === 'password'}
+          disabled={!!busy}
+        >
           {t('login.submit')}
         </BigButton>
       </form>
       <p className="text-center">
         {t('login.new')}{' '}
-        <Link to="/signup" className="inline-flex min-h-12 items-center font-semibold text-primary underline">
+        <Link
+          to="/signup"
+          className="inline-flex min-h-[var(--touch-min)] items-center font-bold text-primary underline underline-offset-4"
+        >
           {t('login.create')}
         </Link>
       </p>

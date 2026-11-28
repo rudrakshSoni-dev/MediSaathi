@@ -12,11 +12,15 @@ const REASONS = [
 export function SkipSheet({ dose, onPick, onClose }) {
   const t = useT();
   return (
-    <Sheet open={!!dose} onClose={onClose} title={t('skip.title', { brand: dose?.brandName ?? '' })}>
-      <p className="mb-4 text-muted">{t('skip.why')}</p>
+    <Sheet
+      open={!!dose}
+      onClose={onClose}
+      title={t('skip.title', { brand: dose?.brandName ?? '' })}
+    >
+      <p className="mb-4 text-ink-muted">{t('skip.why')}</p>
       <div className="flex flex-col gap-3">
         {REASONS.map(([value, label]) => (
-          <Button key={value} size="lg" variant="secondary" onClick={() => onPick(value)}>
+          <Button key={value} size="lg" block variant="outlined" onClick={() => onPick(value)}>
             {t(label)}
           </Button>
         ))}

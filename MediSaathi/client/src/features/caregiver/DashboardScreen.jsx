@@ -7,6 +7,7 @@ import { Segmented } from '../../components/Segmented.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { Button } from '../../components/Button.jsx';
 import { PatientCard } from './PatientCard.jsx';
+import { TopAppBar } from '../../components/TopAppBar.jsx';
 
 /** Caregiver home: live cards for every linked patient. Tab title shows the unread alert count. */
 export function DashboardScreen() {
@@ -19,7 +20,8 @@ export function DashboardScreen() {
   const onSummary = useCallback((uid, s) => {
     setSummary((prev) => {
       const p = prev[uid];
-      if (p && p.unread === s.unread && p.attention === s.attention && p.name === s.name) return prev;
+      if (p && p.unread === s.unread && p.attention === s.attention && p.name === s.name)
+        return prev;
       return { ...prev, [uid]: s };
     });
   }, []);
@@ -37,14 +39,14 @@ export function DashboardScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{t('cg.title')}</h1>
+      <TopAppBar title={t('cg.title')} />
       {patientIds.length === 0 ? (
         <EmptyState
           icon={Users}
           title={t('cg.emptyTitle')}
           text={t('cg.emptyText')}
           action={
-            <Button size="lg" icon={Link2} onClick={() => navigate('/c/link')}>
+            <Button size="lg" block icon={Link2} onClick={() => navigate('/c/link')}>
               {t('nav.link')}
             </Button>
           }
@@ -65,7 +67,9 @@ export function DashboardScreen() {
               <PatientCard key={id} uid={id} onSummary={onSummary} hidden={!shown.includes(id)} />
             ))}
           </ul>
-          {shown.length === 0 && <p className="text-center text-muted">{t('cg.allGood')}</p>}
+          {shown.length === 0 && (
+            <p className="text-center text-body-lg text-ink-muted">{t('cg.allGood')}</p>
+          )}
         </>
       )}
     </div>

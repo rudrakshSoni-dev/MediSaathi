@@ -4,6 +4,7 @@ import { useUi } from '../../store/ui.js';
 import { useT } from '../../i18n/index.js';
 import { longDate, time12 } from '../../lib/time.js';
 import { FilterChips } from '../../components/FilterChips.jsx';
+import { StatusChip } from '../../components/StatusChip.jsx';
 
 const SKIP_KEYS = { unwell: 'skip.unwell', out_of_stock: 'skip.out', other: 'skip.other' };
 
@@ -23,7 +24,7 @@ export function MissedDoseList({ doses, tz }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-bold">{t('history.missedList')}</h2>
+      <h2 className="ms-section-title">{t('history.missedList')}</h2>
       <FilterChips
         label={t('record.filter')}
         value={filter}
@@ -35,31 +36,24 @@ export function MissedDoseList({ doses, tz }) {
         onChange={setFilter}
       />
       {list.length === 0 ? (
-        <p className="text-muted">{t('history.noMissed')}</p>
+        <p className="text-ink-muted">{t('history.noMissed')}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-surface">
+        <ul className="ms-list divide-y divide-outline-soft">
           {list.map((d) => {
             const missed = d.status === 'missed';
-            const Icon = missed ? XCircle : SkipForward;
             return (
-              <li key={d.id} className="flex items-start gap-3 p-4">
-                <Icon
-                  className={`mt-1 size-6 shrink-0 ${missed ? 'text-danger' : 'text-muted'}`}
-                  aria-hidden="true"
-                />
-                <div className="flex-1">
-                  <p className="text-lg font-bold">{d.brandName}</p>
-                  <p className="text-muted">
-                    {longDate(d.scheduledAt, tz, language)} · {time12(d.scheduledAt, tz)}
-                  </p>
-                  <p className="font-semibold">
-                    {missed ? t('history.missed') : t('history.skipped')}
-                    {!missed &&
-                      d.skipReason &&
-                      SKIP_KEYS[d.skipReason] &&
-                      ` · ${t(SKIP_KEYS[d.skipReason])}`}
-                  </p>
+              <li key={d.id} className="flex flex-col gap-1 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-title font-bold">{d.brandName}</p>
+                  <StatusChip status={d.status} />
                 </div>
+                <p className="text-ink-muted">
+                  {longDate(d.scheduledAt, tz, language)} · {time12(d.scheduledAt, tz)}
+                  {!missed &&
+                    d.skipReason &&
+                    SKIP_KEYS[d.skipReason] &&
+                    ` · ${t(SKIP_KEYS[d.skipReason])}`}
+                </p>
               </li>
             );
           })}

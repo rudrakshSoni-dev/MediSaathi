@@ -1,32 +1,55 @@
-import { CheckCircle2, Info, XCircle } from 'lucide-react';
 import { useUi } from '../store/ui.js';
+import { useT } from '../i18n/index.js';
+import { Icon } from './Icon.jsx';
 
-const KIND = {
-  success: { Icon: CheckCircle2, cls: 'border-success bg-success-soft' },
-  error: { Icon: XCircle, cls: 'border-danger bg-danger-soft' },
-  info: { Icon: Info, cls: 'border-border bg-surface' },
-};
+const ICON = { success: 'check', error: 'alert', info: 'info' };
 
-/** Toast stack fed by the ui store. */
+/**
+ * Snackbar (DESIGN.md §5): one at a time at the bottom, above the navigation bar,
+ * shown for 8 s, at most one action. Fed by `useUi().toast()`.
+ */
 export function Toaster() {
-  const toasts = useUi((s) => s.toasts);
+  const t = useT();
+  const toast = useUi((s) => s.toasts[s.toasts.length - 1]);
   const dismiss = useUi((s) => s.dismiss);
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex flex-col items-center gap-2 p-4">
-      {toasts.map((t) => {
-        const { Icon, cls } = KIND[t.kind] ?? KIND.info;
-        return (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => dismiss(t.id)}
-            className={`pointer-events-auto flex min-h-12 w-full max-w-md items-center gap-3 rounded-xl border-2 px-4 py-2 text-left font-semibold text-fg shadow-lg ${cls}`}
-          >
-            <Icon className="size-6 shrink-0" aria-hidden="true" />
-            <span>{t.text}</span>
-          </button>
-        );
-      })}
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-0 z-[70] flex justify-center px-4"
+      style={{ bottom: 'calc(var(--snack-offset, var(--space-4)) + env(safe-area-inset-bottom))' }}
+    >
+      {toast && (
+        <div
+          key={toast.id}
+          role={toast.kind === 'error' ? 'alert' : 'status'}
+          className="ms-snack pointer-events-auto w-full max-w-[var(--content-max)]"
+        >
+          <Icon name={ICON[toast.kind] ?? 'info'} size={24} />
+          <span className="ms-snack__text">{toast.text}</span>
+          {toast.action ? (
+            <button
+              type="button"
+              className="ms-snack__action"
+              onClick={() => {
+                toast.action.onClick();
+                dismiss(toast.id);
+              }}
+            >
+              {toast.action.icon && <Icon name={toast.action.icon} size={22} />}
+              {toast.action.label}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="ms-snack__action"
+              aria-label={t('common.close')}
+              onClick={() => dismiss(toast.id)}
+            >
+              <Icon name="x" size={22} />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
