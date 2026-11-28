@@ -6,6 +6,8 @@ A medicine companion for elderly people in India, with a safety net for the fami
 - **AI assistant:** say or type *"I take Telma 40 for BP, Glycomet 500 and Ecosprin 75"* and it proposes a schedule built around your meal times, flagging known drug interactions. Nothing is saved until you approve it (with your fingerprint when the app lock is on).
 - **Caregiver (Android app or web):** live view of each linked patient. A dose still not taken 30 minutes after its time raises a red alert and a **push notification** on the caregiver's phone, as does low stock.
 
+**Install:** download the APK from the [latest release](https://github.com/rudrakshSoni-dev/MediSaathi/releases/latest) on an Android phone (8.0+) and open it. The API runs at `https://medisaathi-api-4re1.onrender.com`.
+
 > MediSaathi helps you remember your medicines. It does not give medical advice. Always confirm any medicine decision with your doctor or pharmacist.
 
 ## How it fits together
@@ -13,7 +15,7 @@ A medicine companion for elderly people in India, with a safety net for the fami
 ```
 Android app (React + Capacitor)  ──Firestore (offline cache)──►  Firebase Auth + Firestore
         │  local reminders, fingerprint, FCM                           ▲
-        └──HTTPS──►  API (Express, laptop) ──firebase-admin────────────┘
+        └──HTTPS──►  API (Express, Render)  ──firebase-admin────────────┘
                        ├─ /api/agent/*   Gemini, propose → approve (the only server write path)
                        ├─ /api/drugs/*   seed brand list + DDInter interaction pairs
                        ├─ /api/caregiver/* invite codes, linking
@@ -59,6 +61,25 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 Needs `client/android/app/google-services.json` from a Firebase Android app with package `com.medisaathi.app` (gitignored).
 
 **Xiaomi / Redmi / POCO phones:** turn on **Autostart** for MediSaathi and set battery saver to **No restrictions**. Otherwise MIUI stops the app when it's swiped away, and reminders and pushes don't show.
+
+## Deploy
+
+**API on Render (free tier, Docker, Singapore).** `Dockerfile` + `../render.yaml` describe the service. `scripts/render-deploy.sh` drives the Render API, reading the Render key from `~/.config/render-api-key` and secrets from gitignored local files (`server/.env` for `GEMINI_API_KEY`, `server/.env.render.local` for the production `JOBS_SECRET`, `server/service-account.json` uploaded as a secret file):
+
+```bash
+bash scripts/render-deploy.sh create    # once; afterwards every push to main auto-deploys
+bash scripts/render-deploy.sh status    # URL + latest deploy
+bash scripts/render-deploy.sh secrets   # re-upload env vars + secret file, then: deploy
+```
+
+The free tier sleeps after 15 min idle, which also pauses the 60 s missed-dose loop. `.github/workflows/keepalive.yml` pings `/health` and runs `/jobs/check-missed` every 5 min (repo secrets `API_URL`, `JOBS_SECRET`); GitHub may delay scheduled runs.
+
+**Release APK.** Put the Firebase web config in `client/.env.local` and `VITE_API_BASE_URL=<Render URL>` in `client/.env.release.local`; signing reads `client/android/keystore.properties` (gitignored; the keystore is outside the repo, so keep a backup: losing it means users must uninstall to update).
+
+```bash
+npm run android:release -w client   # → client/android/app/build/outputs/apk/release/app-release.apk
+gh release create vX.Y.Z app-release.apk#MediSaathi-X.Y.apk   # bump versionCode/versionName in app/build.gradle first
+```
 
 ## Demo
 
