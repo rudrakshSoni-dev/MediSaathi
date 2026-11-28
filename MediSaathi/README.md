@@ -8,7 +8,7 @@ A medicine companion for elderly people in India, with a safety net for the fami
 
 **Install:** on an Android phone (8.0+), open **https://github.com/rudrakshSoni-dev/MediSaathi/releases/latest/download/MediSaathi.apk** and install the downloaded file ([release notes](https://github.com/rudrakshSoni-dev/MediSaathi/releases/latest)), or scan:
 
-<img src="docs/download-qr.png" alt="QR code: download the MediSaathi APK" width="220"> The API runs at `https://medisaathi-api-4re1.onrender.com`.
+<img src="docs/download-qr.png" alt="QR code: download the MediSaathi APK" width="220"> **Web app** (caregiver dashboard, or try it without installing): **https://medisaathi-five.vercel.app**. The API runs at `https://medisaathi-api-4re1.onrender.com`.
 
 > MediSaathi helps you remember your medicines. It does not give medical advice. Always confirm any medicine decision with your doctor or pharmacist.
 
@@ -75,6 +75,8 @@ bash scripts/render-deploy.sh secrets   # re-upload env vars + secret file, then
 ```
 
 The free tier sleeps after 15 min idle, which also pauses the 60 s missed-dose loop. `.github/workflows/keepalive.yml` pings `/health` and runs `/jobs/check-missed` every 5 min (repo secrets `API_URL`, `JOBS_SECRET`); GitHub may delay scheduled runs.
+
+**Web app on Vercel.** Project `medisaathi`, root directory `MediSaathi`, auto-deploys every push to `main` using `vercel.json` (build `npm run build -w client`, output `client/dist`, SPA fallback). `client/.env.production` holds the public Firebase web config; `/api/*` is forwarded to the Render API by a Vercel rewrite, so the browser stays same-origin and Render needs no CORS entry.
 
 **Release APK.** Put the Firebase web config in `client/.env.local` and `VITE_API_BASE_URL=<Render URL>` in `client/.env.release.local`; signing reads `client/android/keystore.properties` (gitignored; the keystore is outside the repo, so keep a backup: losing it means users must uninstall to update).
 
