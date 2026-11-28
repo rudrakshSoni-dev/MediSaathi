@@ -53,7 +53,7 @@ def env_vars():
         'NODE_ENV': 'production',
         'FIREBASE_PROJECT_ID': 'medi-saathi-30a9c',
         'GOOGLE_APPLICATION_CREDENTIALS': '/etc/secrets/service-account.json',
-        'CORS_ORIGINS': 'https://localhost,capacitor://localhost,http://localhost,http://localhost:5173',
+        'CORS_ORIGINS': 'https://localhost,capacitor://localhost,http://localhost,http://localhost:5173,https://medisaathi-five.vercel.app',
         'GEMINI_API_KEY': local['GEMINI_API_KEY'],
         'JOBS_SECRET': prod['JOBS_SECRET'],
     }
@@ -103,6 +103,12 @@ elif CMD == 'secrets':
     for f in secret_files():
         call('PUT', f"/services/{s['id']}/secret-files/{f['name']}", {'content': f['content']})
     print('env vars + secret file updated (takes effect on next deploy)')
+elif CMD == 'cors':
+    # Update only CORS_ORIGINS (not secret) from env_vars().
+    s = find_service() or sys.exit('service not found; run create first')
+    v = next(e['value'] for e in env_vars() if e['key'] == 'CORS_ORIGINS')
+    call('PUT', f"/services/{s['id']}/env-vars/CORS_ORIGINS", {'value': v})
+    print('CORS_ORIGINS =', v)
 elif CMD == 'deploy':
     s = find_service() or sys.exit('service not found; run create first')
     d = call('POST', f"/services/{s['id']}/deploys", {})
