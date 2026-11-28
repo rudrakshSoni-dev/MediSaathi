@@ -24,3 +24,8 @@ coverage/
 # local-only test data
 *.local.json
 MediSaathi/server/scripts/.smoke/
+
+# Android release signing (keystore lives in ~/.local/android-dev)
+keystore.properties
+*.jks
+*.keystore

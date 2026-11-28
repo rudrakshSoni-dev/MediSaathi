@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "build:android": "vite build --mode android",
-    "android:sync": "npm run build:android && cap sync android"
+    "android:sync": "npm run build:android && cap sync android",
+    "build:release": "vite build --mode release",
+    "android:release": "npm run build:release && cap sync android && cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
     "@capacitor-community/speech-recognition": "^7.0.1",
